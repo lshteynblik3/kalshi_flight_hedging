@@ -1,0 +1,5 @@
+data/bts/
+data/noaa/
+__pycache__/
+.pytest_cache/
+*.mp4

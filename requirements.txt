@@ -1,0 +1,5 @@
+numpy>=1.26
+pandas>=2.1
+requests>=2.31
+airportsdata>=20240101
+pytest>=8

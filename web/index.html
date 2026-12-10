@@ -1,0 +1,512 @@
+<meta charset="utf-8">
+<title>Hedge Your Flight Home</title>
+<meta name="claude:search" content="A Christmas film and report on whether prediction markets can protect a flight home. Flights glow like strings of lights from Atlanta under falling snow; gift tags explain the catches. Below, pick any two major US airports on a clickable map to see the odds your flight is cancelled, how snow and other market questions line up with cancellations, and what a hedge would cost. Includes a report ranking weather, airport, national and oil markets as hedges.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500;1,9..144,700&family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a Christmas card that quietly teaches a money lesson, then a plain-spoken report
+   IDEA a holiday window at night: garland, snow, flights as strings of light; lessons arrive as paper gift tags; below, a cream card you can play with
+   PICTURE the 4:5 night map film; below, a clickable night map of 32 airports beside the odds for the chosen route
+   COLOUR night #071019, candle gold #ffd27a, berry red #d8344a, pine #2f7d5b, cream paper #fbf4e4
+   TYPE Fraunces (italic headlines) + Archivo
+   LAYOUT film framed like a video; then route picker (map left, odds right), hedge table, calculator, report */
+:root{color-scheme:dark;--night:#071019;--ink:#fbf7ee;--dim:#a9b4c2;--gold:#ffd27a;--red:#d8344a;--pine:#2f7d5b;--paper:#fbf4e4;--pink:#ff8fb1;--pi:#1d1a16;--pd:#6b6457;--line:#e6d6b0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--night)}
+body{color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.player{padding:clamp(16px,3vw,40px) max(5vw,16px,env(safe-area-inset-right,0px)) clamp(20px,3vw,40px) max(5vw,16px,env(safe-area-inset-left,0px));background:radial-gradient(ellipse at 50% 30%,#0d2226,var(--night) 70%)}
+#stage{position:relative;margin:0 auto;width:min(100%,calc(88svh * .8));aspect-ratio:4/5;overflow:hidden;border-radius:22px;container-type:size;background:radial-gradient(ellipse 85% 65% at 50% 48%,#123236,#0a1a22 55%,#060c14 90%);box-shadow:0 30px 90px rgba(0,0,0,.55)}
+.video .player{padding:0;background:none}.video #stage{width:100vw;height:100vh;aspect-ratio:auto;border-radius:0;box-shadow:none}.video .below,.video #ctl{display:none}
+#stage canvas.deck{position:absolute;inset:0;z-index:1}
+#bg,#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#bg{z-index:0}#fx{z-index:3}
+#scrim{position:absolute;inset:0;z-index:2;background:radial-gradient(ellipse at 50% 50%,rgba(4,10,16,.6),rgba(4,10,16,.88));opacity:0;pointer-events:none}
+.sc{position:absolute;z-index:4;left:7cqw;right:7cqw;opacity:0;pointer-events:none;text-shadow:0 .3cqw 2.4cqw rgba(0,0,0,.85)}
+#intro{top:9cqh;text-align:center}
+#intro h1{font-size:8.4cqw;text-wrap:balance}
+#intro .lede{font-size:3.9cqw}
+#me{top:10cqh}
+.kick{font-size:2.6cqw;font-weight:600;color:var(--gold);margin:0}
+h1{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:700;font-size:10.4cqw;line-height:.98;letter-spacing:-.02em;margin:1.2cqw 0 0}
+.lede{font-size:3.6cqw;line-height:1.3;margin:2.2cqw auto 0;max-width:22em;color:#e8edf2}
+.low{bottom:12.5cqh}
+.say{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:5.4cqw;line-height:1.18;letter-spacing:-.01em;margin:0}
+.say+.say{margin-top:2.4cqw}
+.small{font-size:3.3cqw;line-height:1.35;color:#dfe6ec;margin:2cqw 0 0}
+.g{color:var(--gold)}.r{color:#ff6a7c}.p{color:var(--pink)}
+.mid{top:8.5cqh;text-align:center}
+#test h2{font-size:5.8cqw;margin-bottom:2.6cqw}
+#test .tag{padding-top:4cqw;padding-bottom:3.6cqw}
+.eyebrow{font-family:Fraunces,Georgia,serif;font-style:italic;color:var(--gold);font-size:4cqw;margin:0}
+.mid h2{text-wrap:balance;font-family:Fraunces,Georgia,serif;font-weight:700;font-size:6.4cqw;line-height:1.08;letter-spacing:-.015em;margin:.8cqw 0 3.4cqw}
+.tag{position:relative;margin:0 auto;width:80cqw;background:var(--paper);color:var(--pi);border-radius:2.2cqw;padding:5cqw 5.4cqw 4.6cqw 11cqw;text-shadow:none;text-align:left;box-shadow:0 3cqw 7cqw rgba(0,0,0,.5);clip-path:polygon(7cqw 0,100% 0,100% 100%,7cqw 100%,0 calc(100% - 7cqw),0 7cqw)}
+.tag::before{content:"";position:absolute;left:3cqw;top:50%;width:3.4cqw;height:3.4cqw;margin-top:-1.7cqw;border-radius:50%;background:#071019;box-shadow:inset 0 0 0 .6cqw #e8d9b6}
+.tag::after{content:"";position:absolute;left:8.4cqw;top:0;bottom:0;border-left:.35cqw dashed #e3d4b0}
+.tag .q{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:5.6cqw;line-height:1.12;margin:0}
+.tag .note{font-size:3.1cqw;line-height:1.35;color:var(--pd);margin:2.6cqw 0 0}
+.pill{display:inline-flex;gap:1.6cqw;align-items:baseline;margin-top:3cqw;background:var(--pine);color:#fff;border-radius:99px;padding:1.2cqw 3.4cqw;font-weight:800;font-size:4.4cqw;font-stretch:112%}
+.pill small{font-size:2.6cqw;font-weight:600;opacity:.85}
+.dots{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:1.1cqw;margin:.4cqw 0 2.4cqw}
+.dots svg{width:100%;aspect-ratio:1;display:block}
+.key{display:grid;gap:1cqw;font-size:3.1cqw;line-height:1.3}
+.key b{font-size:4cqw;font-stretch:112%}
+.cal{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:1cqw;margin:.6cqw 0 2.6cqw}
+.cal div{border-radius:1.4cqw;background:#efe5cc;text-align:center;padding:1.6cqw 0 1.4cqw;font-weight:800;font-size:4.2cqw;font-stretch:110%;line-height:1}
+.cal div small{display:block;font-weight:600;font-size:2.1cqw;color:var(--pd);margin-top:.8cqw;font-stretch:100%}
+.cal .fly{background:var(--gold)}.cal .pay{background:var(--red);color:#fff}.cal .pay small{color:#ffe3e7}
+.bars{display:grid;gap:2.6cqw;margin:.6cqw 0 1.4cqw}
+.bars .l{display:flex;justify-content:space-between;font-size:3.2cqw;margin-bottom:.8cqw}
+.bars .l b{font-size:4.6cqw;font-stretch:112%}
+.bars .t{height:4.4cqw;border-radius:99px;background:#efe5cc;overflow:hidden}
+.bars .t i{display:block;height:100%;border-radius:99px}
+.tb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:1cqw 2cqw;align-items:center;font-size:3cqw;margin:.4cqw 0 1cqw}
+.tb .t{height:3.2cqw;border-radius:99px;background:#efe5cc;overflow:hidden}.tb .t i{display:block;height:100%;border-radius:99px;background:var(--pine)}
+.tb b{font-size:3.6cqw;font-stretch:112%;text-align:right}
+.tb small{display:block;color:var(--pd);font-size:2.4cqw}
+#end{top:22cqh;text-align:center}
+#end h2{text-wrap:balance;font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:700;font-size:8.6cqw;line-height:1.04;letter-spacing:-.02em;margin:0}
+#end .lede{font-size:3.7cqw}
+.sign{font-family:Fraunces,Georgia,serif;font-style:italic;font-size:5cqw;color:var(--gold);margin:5cqw 0 0}
+.cta{display:inline-block;margin-top:2.4cqw;font-weight:700;font-size:3.3cqw;border:.25cqw solid rgba(255,210,122,.7);border-radius:99px;padding:1.2cqw 3.6cqw;color:var(--gold)}
+#ctl{position:absolute;z-index:6;right:3cqw;bottom:3cqw;font:inherit;font-weight:700;font-size:13px;color:#071019;background:var(--gold);border:0;border-radius:99px;height:36px;padding:0 14px;cursor:pointer}
+#ctl:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);z-index:7}
+/* the cream card below */
+.below{background:var(--paper);color:var(--pi);padding:clamp(40px,6vw,80px) max(5vw,16px,env(safe-area-inset-right,0px)) clamp(40px,6vw,72px) max(5vw,16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.below h2{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:700;font-size:clamp(30px,4vw,48px);line-height:1.04;letter-spacing:-.02em;margin:0 0 12px}
+.below h3{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:22px;line-height:1.15;margin:0 0 10px}
+.below p{margin:0 0 12px;max-width:66ch}
+.intro{display:grid;grid-template-columns:minmax(0,1fr);gap:16px 48px;align-items:end;margin-bottom:24px}
+.intro p{font-size:17px}
+.pick{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:stretch}
+.mapbox{position:relative;background:#0a1a22;border-radius:18px;overflow:hidden;min-height:420px;color:var(--ink)}
+.mapbox .hint{position:absolute;left:14px;right:14px;top:12px;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;pointer-events:none}
+.mapbox .hint>*{pointer-events:auto}
+.seg{display:inline-flex;background:rgba(7,16,25,.85);border:1px solid #2a4650;border-radius:99px;padding:3px}
+.seg button{font:inherit;font-size:14px;font-weight:700;color:var(--ink);background:none;border:0;border-radius:99px;height:34px;padding:0 14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--gold);color:#071019}
+.seg button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--pine);outline-offset:2px}
+#map2{position:absolute;inset:0}
+.sels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:14px}
+.sels label{display:block;font-weight:700;font-size:14px;margin-bottom:4px}
+select{font:inherit;font-size:16px;font-weight:600;color:var(--pi);background:#fff;border:2px solid #d9c9a3;border-radius:12px;height:48px;padding:0 10px;width:100%}
+.panel{background:#fff;border:1px solid #eadcbc;border-radius:18px;padding:22px}
+.route{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:26px;line-height:1.15;margin:0 0 4px}
+.sub{color:var(--pd);font-size:14px;margin:0 0 14px}
+.odds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.odd b{display:block;font-family:Fraunces,Georgia,serif;font-size:28px;line-height:1;margin:8px 0 4px;white-space:nowrap}
+.odd span{font-size:13.5px;line-height:1.35;display:block;color:#3a352d}
+.grid100{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;width:100%;max-width:120px}
+.grid100 i{aspect-ratio:1;border-radius:50%;background:#efe5cc}
+.grid100 i.on{background:var(--red)}.grid100.mk i.on{background:var(--pine)}.grid100.sn i.on{background:#e08a1e}
+.none{color:var(--pd);font-size:14px}
+.sec{margin-top:40px}
+.scroll{overflow-x:auto}
+table.h{width:100%;border-collapse:collapse;font-size:15px;color:var(--pi)}
+table.h th{font-weight:600;color:var(--pd);text-align:left;font-size:13px;padding:8px;border-bottom:2px solid var(--line);vertical-align:bottom}
+table.h td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.h td.n{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+.cv{display:flex;align-items:center;gap:8px;min-width:150px}.cv .t{flex:1;height:10px;background:#f1e6cc;border-radius:99px;overflow:hidden}.cv .t i{display:block;height:100%;background:var(--pine);border-radius:99px}
+.back{display:inline-block;min-width:3.4em;text-align:center;border-radius:8px;padding:2px 6px;font-weight:800}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;white-space:nowrap}
+.yes{background:#dff0e6;color:#1d5b3f}.no{background:#f1e9d8;color:var(--pd)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;align-items:start}
+.sl{margin:4px 0 14px}.sl label{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px}
+.sl output{font-weight:800;font-variant-numeric:tabular-nums}
+.help{font-size:13.5px;color:var(--pd);margin:4px 0 0}
+input[type=range]{width:100%;accent-color:var(--red);height:36px}
+.story{display:grid;gap:10px}
+.story div{border-radius:12px;padding:12px 14px;font-size:15.5px;line-height:1.45;background:#f6efdf}
+.story div b{display:block;font-size:13px;color:var(--pd);font-weight:700;margin-bottom:2px}
+.story .bottom{background:#1d1a16;color:#fbf4e4}.story .bottom b{color:var(--gold)}
+.report{background:#fff;border:1px solid #eadcbc;border-radius:22px;padding:clamp(20px,3vw,36px)}
+.finds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:18px 0 26px}
+.finds div{border-top:3px solid var(--pine);padding-top:10px;font-size:15.5px}
+.finds div b{display:block;font-family:Fraunces,Georgia,serif;font-size:19px;line-height:1.2;margin-bottom:4px}
+.rk{display:grid;grid-template-columns:minmax(0,16em) minmax(0,1fr) 4em;gap:8px 14px;align-items:center;font-size:15px}
+.rk .t{height:16px;background:#f1e6cc;border-radius:99px;overflow:hidden}.rk .t i{display:block;height:100%;border-radius:99px;background:var(--pine)}
+.rk b{text-align:right;font-variant-numeric:tabular-nums}
+.rk small{display:block;color:var(--pd);font-size:12.5px}
+.foot{color:var(--pd);font-size:13px;margin-top:24px}
+.foot a,.below a{color:#1d5b3f}
+@media(max-width:900px){.pick,.calc,.intro{grid-template-columns:minmax(0,1fr)}.finds{grid-template-columns:minmax(0,1fr)}.mapbox{min-height:340px}}
+@media(max-width:600px){.stack tr:first-child{display:none}.stack tr{display:grid;gap:4px;padding:10px 0;border-bottom:1px solid var(--line)}table.h.stack td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;padding:2px 0}.stack td.nm{font-weight:700}.stack td[data-l]::before{content:attr(data-l);color:var(--pd);font-weight:500;font-size:13px}.stack .cv{min-width:0;width:60%}}
+@media(max-width:560px){.odds{grid-template-columns:minmax(0,1fr)}.odd{display:grid;grid-template-columns:80px minmax(0,1fr);gap:4px 12px;align-items:center}.odd .grid100{grid-row:span 2}.rk{grid-template-columns:minmax(0,1fr) 3.4em}.rk .t{grid-column:1/-1;order:3}table.h{font-size:14px}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="flake" viewBox="-12 -12 24 24"><g stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none">
+    <g id="arm"><path d="M0 0V-10M0 -6.5l-3 -2.6M0 -6.5l3 -2.6"/></g><use href="#arm" transform="rotate(60)"/><use href="#arm" transform="rotate(120)"/><use href="#arm" transform="rotate(180)"/><use href="#arm" transform="rotate(240)"/><use href="#arm" transform="rotate(300)"/></g></symbol>
+  <symbol id="cross" viewBox="-12 -12 24 24"><circle r="8.5" fill="currentColor"/><path d="M-3.4 -3.4L3.4 3.4M3.4 -3.4L-3.4 3.4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="player"><div id="stage">
+  <div id="load">Hanging the lights…</div>
+  <canvas id="bg"></canvas>
+  <div id="scrim"></div>
+  <canvas id="fx"></canvas>
+  <div class="sc" id="intro"><p class="kick">Georgia Tech · finals week · flying home</p><h1>Can a Kalshi bet protect your flight home?</h1><p class="lede">Instead of paying $300 more for a refundable ticket, we tested 8 kinds of prediction-market bets on 951,727 winter flights.</p></div>
+  <div class="sc mid" id="test"><p class="eyebrow">Put $100 on each bet</p><h2>How much of it actually protects you?</h2>
+    <div class="tag"><p class="note" style="margin:0 0 2cqw;color:var(--pi);font-weight:600">What pays out on the day your flight is cancelled:</p><div class="tb" id="tb"></div><p class="note" id="tbn"></p></div></div>
+  <div class="sc mid" id="c1"><p class="eyebrow">Why weather bets miss</p><h2>Half the cancelled flights had nothing to do with snow.</h2>
+    <div class="tag"><div class="dots" id="dots"></div><div class="key" id="key"></div><p class="note" id="c1n"></p></div></div>
+  <div class="sc" id="end"><h2>Not there yet. But the pieces are showing up.</h2>
+    <p class="lede">Weather bets mostly pay out on days you'd have flown fine. A market on your own airport's cancellations is the closest thing to real protection, and it's rarely open.</p>
+    <p class="sign">Happy holidays</p><span class="cta">Check any route · link in comments</span></div>
+  <button id="ctl" type="button" hidden>Replay</button>
+</div></div>
+
+<section class="below">
+  <div class="wrap">
+    <div class="intro">
+      <div><h2>Check any flight home</h2>
+        <p>My roommate Luiz and I always buy the cheap non-refundable fares. I don't get any snow at home in Puerto Rico, but a lot of our friends do. So here's every route between 32 major airports over two winters, matched to the weather and to the markets you could bet on.</p></div>
+    </div>
+    <div class="pick">
+      <div class="mapbox"><div id="map2"></div>
+        <div class="hint"><span class="seg" role="group" aria-label="Map click sets"><button id="mFrom" type="button">Set from</button><button id="mTo" type="button">Set to</button></span><span style="text-shadow:0 1px 6px #000">Tap a city on the map</span></div></div>
+      <div>
+        <div class="sels"><div><label for="from">Flying from</label><select id="from"></select></div><div><label for="to">Flying to</label><select id="to"></select></div></div>
+        <div class="panel" id="sum"></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>Which bets would have paid when this flight was cancelled?</h3>
+      <p>Every question a prediction market asks, tested on this route's real flights. The best hedge pays on the days you're stuck and not much else.</p>
+      <div class="scroll"><table class="h stack" id="ht"></table></div>
+      <p class="help"><b>Protects you, per $100:</b> put $100 on the bet, and this is how much of it pays out on the day your flight is cancelled. The rest pays out on days you flew fine anyway, so it's a side bet, not protection. A perfect hedge would be $100. Bets that would have paid on fewer than 25 flights are left out: too few days to tell.</p>
+    </div>
+
+    <div class="sec panel calc">
+      <div>
+        <h3>Try it on your trip</h3>
+        <div class="sl"><label for="hedge">Bet on</label></div>
+        <select id="hedge" style="margin:-6px 0 14px"></select>
+        <div class="sl"><label for="loss">A cancellation would cost me <output id="lossv"></output></label><input id="loss" type="range" min="100" max="1500" step="25" value="400">
+          <p class="help">Rebooking at holiday prices, a hotel, a lost day.</p></div>
+        <div class="sl"><label for="price"><span id="plab">Price per contract</span><output id="pricev"></output></label><input id="price" type="range" min="1" max="90" step="1" value="29">
+          <p class="help" id="phelp"></p></div>
+      </div>
+      <div class="story" id="story"></div>
+    </div>
+
+    <div class="sec report" id="report">
+      <h2>Report: can any prediction market hedge a cancelled flight?</h2>
+      <p id="rlede"></p>
+      <div class="finds" id="finds"></div>
+      <h3>Put $100 on each bet: how much of it actually protects you?</h3>
+      <p class="help" style="margin-bottom:14px">"Protects you" means it pays out on the day your flight is cancelled. The rest of the $100 pays out on days you flew fine anyway. A perfect hedge would be $100. All routes between the 32 airports, winters 2022 and 2023. Bet priced at its fair value (how often it historically paid). Weather is checked at the destination.</p>
+      <div class="rk" id="rk"></div>
+      <h3 style="margin-top:30px">What you can actually trade on Kalshi today</h3>
+      <div class="scroll"><table class="h stack" id="openm"></table></div>
+      <h3 style="margin-top:30px">How it was tested, and what to keep in mind</h3>
+      <p>Each flight is one test: would the bet have paid that day, and was the flight cancelled? A perfect hedge pays on every cancellation and nowhere else, so all $100 of every $100 would protect you. Fair price means the share of days the bet historically paid; real market prices add a margin, so real returns are lower. Airport and nationwide cancellation markets do appear on Kalshi around big travel days, but none are open this week. The Christmas Day snow markets also pay on one day only, which this test is generous about by checking the day you fly. For comparison, travel insurance averages about 6.9% of trip cost (<a href="https://www.nerdwallet.com/article/travel/how-much-is-travel-insurance">NerdWallet</a>) and pays only for covered reasons.</p>
+      <p><b>The answer:</b> not there yet, but the pieces are showing up. Weather bets mostly pay on days you'd have flown fine. The closest thing to real protection is a market on your airport's cancellations, and those are rare. It's interesting though, and as prediction markets broaden to delays and cancellations airport by airport, this gets a lot more realistic.</p>
+    </div>
+    <p class="foot" id="foot"></p>
+  </div>
+</section>
+
+<script src="https://unpkg.com/deck.gl@9.1.14/dist.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VIDEO = location.hash === '#video';
+if (VIDEO) document.body.classList.add('video');
+const NAME = {CVG: 'Cincinnati', BDL: 'Hartford', RDU: 'Raleigh-Durham', MDW: 'Chicago Midway', ORD: "Chicago O'Hare", DCA: 'Washington National', IAD: 'Washington Dulles', LGA: 'New York LaGuardia', JFK: 'New York JFK', EWR: 'Newark', BWI: 'Baltimore', MSP: 'Minneapolis', DTW: 'Detroit', SJU: 'San Juan', ATL: 'Atlanta', SLC: 'Salt Lake City', STL: 'St. Louis', MCI: 'Kansas City', SDF: 'Louisville'};
+const nm = c => NAME[c] || (D.airports.find(a => a.code === c) || {city: c}).city;
+const CITY = {ORD: 'Chicago', LGA: 'New York', DCA: 'Washington, D.C.'};
+const oneIn = p => p >= .42 && p <= .58 ? 'half' : p >= 1 / 9 ? `1 in ${Math.round(1 / p)}` : `${Math.max(1, Math.round(p * 100))} in 100`;
+const per100 = p => p * 100 < 1 && p > 0 ? (p * 100).toFixed(1) : String(Math.round(p * 100));
+let D, OUT, deckgl, deck2, ARCS = [];
+const EX = 'ORD';
+const S = {intro: 5.5, test: 13, c1: 19, end: 25};
+const FILM = S.end;
+const fade = (t, a, b, e = .6) => Math.max(0, Math.min(1, (t - a) / e, (b - t) / e));
+const clamp = x => Math.max(0, Math.min(1, x));
+const rng = seed => { let s = seed; return () => (s = s * 16807 % 2147483647) / 2147483647; };
+
+// ---------- hedges: the market questions tested
+const HED = [
+  {k: 'airport', end: true, name: c => `${c} cancels 10%+ of its flights that day`, fam: 'airport'},
+  {k: 'nation', name: () => '5%+ of all US flights cancelled that day', fam: 'nation'},
+  {k: 'bigsnow', end: true, name: c => `3+ inches of snow in ${c}`, fam: 'bigsnow'},
+  {k: 'snow', end: true, name: c => `Any snow in ${c}`, fam: 'snow'},
+  {k: 'wind', end: true, name: c => `Gusts of 35 mph+ in ${c}`, fam: 'wind'},
+  {k: 'freeze', end: true, name: c => `Low of 20°F or colder in ${c}`, fam: 'freeze'},
+  {k: 'rain', end: true, name: c => `Rain in ${c}`, fam: 'rain'},
+  {k: 'oil', name: () => 'Oil price jumps 2%+ (a control)', fam: 'oil'},
+];
+function score(n, c, paid, pc) { const pay = paid / n, p = c / n, cov = c ? pc / c : 0; return {pay, p, cov, back: pay ? 100 * p * cov / pay : 0, paid, pc}; }
+
+// ---------- garland + snowbank, drawn once per size
+let DEC = null;
+function decor(W, H) {
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), r = rng(7);
+  const swag = x => { const k = (x / W * 3) % 1; return W * .012 + Math.sin(Math.PI * k) * W * .05; };
+  const greens = ['#0f3b2b', '#14513a', '#1b6347', '#0b2d22', '#22704f'];
+  for (let i = 0; i < W * 5.5; i++) { const x = r() * W, y = swag(x) + (r() - .5) * W * .024, a = r() * 6.283, l = W * (.008 + r() * .012);
+    g.strokeStyle = greens[i % 5]; g.lineWidth = Math.max(1, W * .0022); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+  for (let k = 0; k <= 3; k++) { const x = k * W / 3, y = W * .02, s = W * .028;
+    g.fillStyle = '#c42a3f'; g.beginPath(); g.ellipse(x - s * .8, y, s * .9, s * .5, -.35, 0, 6.283); g.ellipse(x + s * .8, y, s * .9, s * .5, .35, 0, 6.283); g.fill();
+    g.fillStyle = '#e04358'; g.beginPath(); g.ellipse(x - s * .9, y - s * .12, s * .55, s * .22, -.35, 0, 6.283); g.ellipse(x + s * .7, y - s * .12, s * .55, s * .22, .35, 0, 6.283); g.fill();
+    g.fillStyle = '#9e1f31'; g.beginPath(); g.moveTo(x - s * .2, y); g.lineTo(x - s * .7, y + s * 1.6); g.lineTo(x - s * .2, y + s * 1.4); g.lineTo(x, y); g.lineTo(x + s * .3, y + s * 1.5); g.lineTo(x + s * .7, y + s * 1.3); g.lineTo(x + s * .2, y); g.fill();
+    g.fillStyle = '#b02236'; g.beginPath(); g.arc(x, y, s * .34, 0, 6.283); g.fill(); }
+  const base = H * .9, hill = x => base + Math.sin(x / W * 5.2 + 1) * H * .012 + Math.sin(x / W * 13) * H * .005;
+  const tree = (x, h, col) => { g.fillStyle = col; for (let j = 0; j < 3; j++) { const w = h * (.42 - j * .1), y0 = hill(x) - h * (.15 + j * .28);
+    g.beginPath(); g.moveTo(x - w, y0 + h * .02); g.lineTo(x, y0 - h * .38); g.lineTo(x + w, y0 + h * .02); g.fill(); }
+    g.fillStyle = 'rgba(240,246,255,.85)'; g.beginPath(); g.moveTo(x - h * .08, hill(x) - h * .75); g.lineTo(x, hill(x) - h * .9); g.lineTo(x + h * .08, hill(x) - h * .75); g.fill(); };
+  [[.06, .13, '#0c2a24'], [.13, .09, '#0f3a2e'], [.9, .15, '#0c2a24'], [.97, .1, '#0f3a2e'], [.82, .07, '#12402f']].forEach(([x, h, col]) => tree(x * W, h * H * .9, col));
+  const gr = g.createLinearGradient(0, base - H * .02, 0, H); gr.addColorStop(0, '#dfe8f2'); gr.addColorStop(1, '#8fa3bc');
+  g.fillStyle = gr; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W; x += 4) g.lineTo(x, hill(x)); g.lineTo(W, H); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.7)'; for (let i = 0; i < 140; i++) { const x = r() * W, y = hill(x) + r() * (H - hill(x)); g.globalAlpha = r() * .8; g.fillRect(x, y, 1.5, 1.5); }
+  g.globalAlpha = 1;
+  const bulbs = []; for (let k = 0; k < 3; k++) for (let j = 1; j < 8; j++) { const x = (k + j / 8) * W / 3; bulbs.push([x, swag(x) + W * .012]); }
+  const treeLights = []; [[.06, .13], [.9, .15]].forEach(([x, h]) => { for (let j = 0; j < 7; j++) { const hh = h * H * .9, f = .15 + j * .1; treeLights.push([x * W + (r() - .5) * hh * (.5 - f * .45), hill(x * W) - hh * f]); } });
+  return {c, W, H, bulbs, treeLights};
+}
+const COLS = ['#ff5468', '#ffd27a', '#5fd39a', '#8fd0ff', '#ffb36b'];
+const flakes = (() => { const r = rng(42); return Array.from({length: 240}, (_, i) => { const z = i < 30 ? 1 : i < 110 ? .6 : .3; return {x: r(), y: r(), z, r: (.8 + r() * 1.4) * (1 + z * 2.2), v: (.02 + r() * .03) * (.6 + z), w: r() * 6.283, a: .35 + z * .5}; }); })();
+const bokeh = (() => { const r = rng(9); return Array.from({length: 18}, (_, i) => ({x: r(), y: .1 + r() * .8, s: .04 + r() * .09, c: COLS[i % 5], p: r() * 6.283})); })();
+function drawFX(t) {
+  const c = $('fx'), W = c.clientWidth, H = c.clientHeight, dpr = VIDEO ? 1 : Math.min(devicePixelRatio || 1, 2);
+  if (c.width !== Math.round(W * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); DEC = null; }
+  if (!DEC) DEC = decor(Math.round(W * dpr), Math.round(H * dpr));
+  const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  for (const f of flakes) { const y = ((f.y + t * f.v) % 1) * (H + 30) - 15, x = (f.x + Math.sin(t * .5 + f.w) * .015 * (1 + f.z)) % 1 * W;
+    g.globalAlpha = f.a * (f.z === 1 ? .55 : 1); g.fillStyle = '#fbf7ee'; g.beginPath(); g.arc(x, y, f.r * W / 1080, 0, 6.283); g.fill();
+    if (f.z === 1) { g.globalAlpha = .12; g.beginPath(); g.arc(x, y, f.r * W / 1080 * 2.2, 0, 6.283); g.fill(); } }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(DEC.c, 0, 0);
+  const R = DEC.W / 1080;
+  const glow = (x, y, col, on, s) => { g.globalAlpha = .28 * on; g.fillStyle = col; g.beginPath(); g.arc(x, y, s * 3.2, 0, 6.283); g.fill();
+    g.globalAlpha = .55 + .45 * on; g.beginPath(); g.ellipse(x, y, s, s * 1.45, 0, 0, 6.283); g.fill(); g.globalAlpha = .9 * on; g.fillStyle = '#fff'; g.beginPath(); g.arc(x - s * .25, y - s * .4, s * .3, 0, 6.283); g.fill(); };
+  DEC.bulbs.forEach(([x, y], i) => glow(x, y + 7 * R, COLS[i % 5], .5 + .5 * Math.sin(t * 2.1 + i * 1.9), 7 * R));
+  DEC.treeLights.forEach(([x, y], i) => glow(x, y, COLS[(i + 2) % 5], .5 + .5 * Math.sin(t * 2.6 + i * 2.3), 3.6 * R));
+  g.globalAlpha = 1;
+}
+function drawBG(t) {
+  const c = $('bg'), W = c.clientWidth, H = c.clientHeight;
+  if (c.width !== W) { c.width = W; c.height = H; }
+  const g = c.getContext('2d'); g.clearRect(0, 0, W, H);
+  for (const b of bokeh) { const x = (b.x + Math.sin(t * .05 + b.p) * .02) * W, y = (b.y + Math.cos(t * .04 + b.p) * .02) * H, s = b.s * W;
+    const gr = g.createRadialGradient(x, y, 0, x, y, s); gr.addColorStop(0, b.c); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.globalAlpha = .1 + .05 * Math.sin(t * .8 + b.p); g.fillStyle = gr; g.fillRect(x - s, y - s, 2 * s, 2 * s); }
+  g.globalAlpha = 1;
+}
+
+// ---------- arcs
+function arcPath(a, b) {
+  const rad = Math.PI / 180, [lo1, la1] = [a[0] * rad, a[1] * rad], [lo2, la2] = [b[0] * rad, b[1] * rad];
+  const d = 2 * Math.asin(Math.sqrt(Math.sin((la2 - la1) / 2) ** 2 + Math.cos(la1) * Math.cos(la2) * Math.sin((lo2 - lo1) / 2) ** 2));
+  const n = 32, h = Math.min(d * 6371000 * .12, 340000), p = [], ts = [];
+  for (let i = 0; i <= n; i++) { const f = i / n, A = Math.sin((1 - f) * d) / Math.sin(d), B = Math.sin(f * d) / Math.sin(d);
+    const x = A * Math.cos(la1) * Math.cos(lo1) + B * Math.cos(la2) * Math.cos(lo2), y = A * Math.cos(la1) * Math.sin(lo1) + B * Math.cos(la2) * Math.sin(lo2), z = A * Math.sin(la1) + B * Math.sin(la2);
+    p.push([Math.atan2(y, x) / rad, Math.atan2(z, Math.hypot(x, y)) / rad, Math.sin(Math.PI * f) * h]); ts.push(f); }
+  return {p, ts};
+}
+function prep() {
+  const o = [D.origin[1], D.origin[2]];
+  ARCS = D.dests.slice(0, 48).concat(D.dests.filter((d, i) => i >= 48 && d.code === 'SJU')).map((d, i) => { const g = arcPath(o, [d.lon, d.lat]); return {...d, path: g.p, ts: g.ts.map(f => f + (i % 16) * .06)}; });
+}
+const risk = code => { const r = D.routes['1.0'].by[code]; return r ? r.cancel_snow : null; };
+function arcColor(d, mode) {
+  if (d.code === 'SJU') return [255, 143, 177];
+  if (mode === 'risk') { const r = risk(d.code); if (r == null) return [110, 130, 140];
+    const k = Math.min(1, r / .35); return [255, Math.round(214 - 150 * k), Math.round(130 - 60 * k)]; }
+  return [255, 214, 130];
+}
+const base = () => [
+  new deck.SolidPolygonLayer({id: 'land', data: OUT.land, getPolygon: d => d, getFillColor: [16, 44, 50], parameters: {depthTest: false}}),
+  new deck.PathLayer({id: 'states', data: OUT.states, getPath: d => d, getColor: [40, 80, 86], widthMinPixels: .7, parameters: {depthTest: false}}),
+  new deck.PathLayer({id: 'coast', data: OUT.nation, getPath: d => d, getColor: [86, 130, 138], widthMinPixels: 1, parameters: {depthTest: false}})];
+const ADD = {depthTest: false, blend: true, blendFunc: [770, 1], blendEquation: 32774};
+const BULB = [[255, 84, 104], [255, 210, 122], [95, 211, 154], [143, 208, 255]];
+function layers(t, draw, mode, focus) {
+  const fmax = Math.max(...ARCS.map(d => d.flights)), lab = focus ? ARCS.filter(a => focus.includes(a.code)) : [];
+  const alpha = d => focus && !focus.includes(d.code) ? .25 : 1, wid = d => 1.6 + 3.4 * Math.sqrt(d.flights / fmax);
+  const trip = (id, w, a) => new deck.TripsLayer({id, data: ARCS, getPath: d => d.path, getTimestamps: d => d.ts,
+    getColor: d => arcColor(d, mode).concat(Math.round(a * alpha(d))), getWidth: d => wid(d) * w, widthUnits: 'pixels', currentTime: draw, trailLength: 100, fadeTrail: false,
+    capRounded: true, jointRounded: true, updateTriggers: {getColor: [mode, String(focus)]}, parameters: ADD});
+  return [...base(), trip('glow', 3.2, 38), trip('arcs', 1, 235),
+    new deck.ScatterplotLayer({id: 'cities', data: ARCS, getPosition: d => [d.lon, d.lat], getRadius: d => 3 + 3 * Math.sqrt(d.flights / fmax), radiusUnits: 'pixels',
+      getFillColor: (d, {index}) => { const on = .55 + .45 * Math.sin(t * 2.4 + index * 1.3), shown = draw > d.ts[d.ts.length - 1] ? 1 : 0;
+        const col = mode === 'risk' ? arcColor(d, mode) : BULB[index % 4]; return col.concat(Math.round(255 * shown * alpha(d) * on)); },
+      updateTriggers: {getFillColor: [t, draw, mode, String(focus)]}, parameters: ADD}),
+    new deck.ScatterplotLayer({id: 'atl', data: [D.origin], getPosition: d => [d[1], d[2]], getRadius: 60000 + 12000 * Math.sin(t * 2.4), radiusMinPixels: 9,
+      getFillColor: [255, 214, 130, 70], updateTriggers: {getRadius: t}, parameters: {depthTest: false}}),
+    new deck.ScatterplotLayer({id: 'atlc', data: [D.origin], getPosition: d => [d[1], d[2]], getRadius: 22000, radiusMinPixels: 5, getFillColor: [255, 244, 214], parameters: {depthTest: false}}),
+    new deck.TextLayer({id: 'lab', data: lab, getPosition: d => [d.lon, d.lat], getText: d => d.labText || d.city, getSize: 22,
+      getColor: [255, 244, 228], getPixelOffset: [0, -20], fontFamily: 'Archivo, sans-serif', fontWeight: 800, outlineWidth: 4, outlineColor: [6, 14, 20, 240],
+      fontSettings: {sdf: true}, parameters: {depthTest: false}, updateTriggers: {getText: String(focus)}})];
+}
+function view(t) {
+  const w = $('stage').clientWidth;
+  return {longitude: -87.5 + 2.5 * Math.sin(t / FILM * Math.PI), latitude: 39, zoom: Math.log2(w / 96), pitch: 34, bearing: 4 - 8 * Math.min(t, FILM) / FILM};
+}
+
+// ---------- film text
+function hpool(k) { const P = D.hedge_pool.score[k]; return {back: 100 / P.multiple, cov: P.coverage, pay: P.pay}; }
+function fill() {
+  const r = D.routes['0.1'].by[EX];
+  const n = r.n, tot = n.snow_cancel + n.clear_cancel;
+  $('dots').innerHTML = Array.from({length: tot}, (_, i) => i < n.snow_cancel ? `<svg style="color:var(--pine)"><use href="#flake"/></svg>` : `<svg style="color:var(--red)"><use href="#cross"/></svg>`).join('');
+  $('key').innerHTML = `<span><b style="color:var(--pine)">${n.snow_cancel}</b> cancelled on snowy days: a snow bet pays</span><span><b style="color:var(--red)">${n.clear_cancel}</b> cancelled on clear days: a snow bet pays $0</span>`;
+  $('c1n').textContent = `Every cancelled Atlanta → Chicago flight, winters 2022 and 2023. Crews, broken planes and storms somewhere else cancel flights too.`;
+  const T = [['airport_D', 'Your airport cancels 10%+'], ['nation', 'US-wide cancellations'], ['bigsnow_D', '3+ inches of snow'], ['snow_D', 'Any snow'], ['rain_D', 'Rain'], ['oil', 'Oil price jump']]
+    .map(([k, l]) => ({l, ...hpool(k)})).sort((a, b) => b.back - a.back);
+  const mx = Math.max(...T.map(x => x.back));
+  $('tb').innerHTML = T.map(x => `<span>${x.l}<small>pays on ${Math.round(x.cov * 100)}% of cancellations</small></span><span class="t"><i style="width:${x.back / mx * 100}%"></i></span><b>$${Math.round(x.back)}</b>`).join('');
+  $('tbn').textContent = `Also tested: wind $${Math.round(hpool('wind_D').back)}, cold nights $${Math.round(hpool('freeze_D').back)}. A perfect hedge: all $100.`;
+  ARCS.forEach(a => { if (a.code === 'ORD') a.labText = "O'Hare"; });
+}
+function filmFrame(t) {
+  drawBG(t); drawFX(t);
+  const op = (id, v) => { $(id).style.opacity = v; };
+  op('intro', t < S.intro ? Math.min(1, (S.intro - t) / .6) : 0);
+  op('test', fade(t, S.intro + .2, S.test)); op('c1', fade(t, S.test + .2, S.c1));
+  op('end', clamp((t - S.c1 - .2) / .7));
+  $('scrim').style.opacity = clamp((t - S.intro) / .6);
+  const ds = $('dots').children, k = Math.floor(clamp((t - S.test - .6) / 2.2) * ds.length);
+  for (let i = 0; i < ds.length; i++) ds[i].style.opacity = i < k ? 1 : .08;
+  $('tb').querySelectorAll('i').forEach((el, i) => { el.style.transformOrigin = 'left'; el.style.transform = `scaleX(${clamp((t - S.intro - .6 - i * .15) / .7)})`; });
+  const focus = t >= S.test && t < S.c1 ? ['ORD'] : null;
+  const draw = clamp((t - .2) / 4) * 2;
+  deckgl.setProps({viewState: view(t), layers: layers(t, draw, 'lights', focus)});
+}
+
+// ---------- explorer: any route
+let FROM = 'ATL', TO = 'ORD', MODE = 'to';
+const rec = (o, d) => D.pairs[`${o}-${d}`];
+const colIdx = k => D.hedge_cols.indexOf(k);
+function rows(o, d) {
+  const r = rec(o, d); if (!r) return [];
+  const [n, c] = r, out = [];
+  for (const h of HED) {
+    const ends = h.end ? [['O', o], ['D', d]] : [[null, null]];
+    for (const [e, code] of ends) {
+      const i = colIdx(h.end ? `${h.k}_${e}` : h.k), v = r[2 + i]; if (!v || v[0] < 25) continue;
+      out.push({...score(n, c, v[0], v[1]), key: h.k + (e || ''), name: h.name(code ? nm(code) : ''), fam: h.fam, code});
+    }
+  }
+  return out.sort((a, b) => b.back - a.back);
+}
+function marketFor(code) { const m = D.xmas_market && D.xmas_market[code]; return m && D.markets && D.markets.christmas[m] ? {code: m, ...D.markets.christmas[m]} : null; }
+function g100(p, cls) { const k = Math.round(p * 100); return `<div class="grid100 ${cls || ''}">${Array.from({length: 100}, (_, i) => `<i class="${i < k ? 'on' : ''}"></i>`).join('')}</div>`; }
+function explorer() {
+  const ap = D.airports.slice().sort((a, b) => nm(a.code).localeCompare(nm(b.code)));
+  $('from').innerHTML = ap.map(a => `<option value="${esc(a.code)}">${esc(nm(a.code))} (${esc(a.code)})</option>`).join('');
+  $('from').onchange = () => { FROM = $('from').value; fixTo(); render(); };
+  $('to').onchange = () => { TO = $('to').value; render(); };
+  const setMode = m => { MODE = m; $('mFrom').setAttribute('aria-pressed', m === 'from'); $('mTo').setAttribute('aria-pressed', m === 'to'); };
+  $('mFrom').onclick = () => setMode('from'); $('mTo').onclick = () => setMode('to'); setMode('to');
+  ['loss', 'price'].forEach(id => $(id).oninput = calc);
+  $('hedge').onchange = () => { setPrice(); calc(); };
+  deck2 = new deck.Deck({parent: $('map2'), initialViewState: {longitude: -86, latitude: 33.5, zoom: 2.75, pitch: 0}, controller: {scrollZoom: false, dragRotate: false},
+    getCursor: ({isHovering}) => isHovering ? 'pointer' : 'grab', layers: []});
+  const fit = () => { const w = $('map2').clientWidth; deck2.setProps({initialViewState: {longitude: -92, latitude: 35, zoom: Math.log2(w / 118), pitch: 0}}); };
+  new ResizeObserver(fit).observe($('map2'));
+  // report
+  const P = D.hedge_pool, sc = P.score;
+  const R = [['airport_D', 'The destination airport cancels 10%+ of flights'], ['nation', '5%+ of all US flights cancelled'], ['bigsnow_D', '3+ inches of snow'], ['snow_D', 'Any snow'], ['wind_D', 'Gusts of 35 mph+'], ['freeze_D', 'Low of 20°F or colder'], ['rain_D', 'Rain'], ['oil', 'Oil price jumps 2%+']]
+    .map(([k, l]) => ({k, l, back: 100 / sc[k].multiple, cov: sc[k].coverage, pay: sc[k].pay})).sort((a, b) => b.back - a.back);
+  const mx = Math.max(...R.map(x => x.back));
+  $('rk').innerHTML = R.map(x => `<span>${esc(x.l)}<small>pays on ${Math.round(x.pay * 100)} in 100 flights · catches ${Math.round(x.cov * 100)}% of cancellations</small></span><span class="t"><i style="width:${x.back / mx * 100}%"></i></span><b>$${Math.round(x.back)}</b>`).join('');
+  const rate = P.cancels / P.flights;
+  $('rlede').textContent = `We tested 8 kinds of questions prediction markets trade, on ${P.flights.toLocaleString()} winter flights between 32 major US airports. ${(rate * 100).toFixed(1)}% of them were cancelled. For each question: would a bet on it have paid on the days those flights were cancelled?`;
+  const a = R.find(x => x.k === 'airport_D'), s = R.find(x => x.k === 'snow_D'), o = R.find(x => x.k === 'oil'), b = R.find(x => x.k === 'bigsnow_D');
+  $('finds').innerHTML = `<div><b>Weather is a weak proxy.</b>Put $100 on any snow at your destination and only about $${Math.round(s.back)} of it actually protects you. It catches ${Math.round(s.cov * 100)}% of cancellations and mostly pays on days you'd have flown fine.</div>
+    <div><b>The closer to your flight, the better.</b>A bet that your airport cancels 10%+ of its flights protects you with about $${Math.round(a.back)} of every $100 and catches ${Math.round(a.cov * 100)}% of cancellations. Big snowstorms do slightly better, $${Math.round(b.back)}, but only show up for ${Math.round(b.cov * 100)}% of them.</div>
+    <div><b>Oil is noise.</b>Fuel prices change what tickets cost, not whether your flight leaves. Only $${Math.round(o.back)} of every $100 on oil actually protects you, about as bad as betting on rain.</div>`;
+  const om = D.open_markets || {}, order = ['airport', 'nation', 'bigsnow', 'snow', 'wind', 'freeze', 'rain', 'oil', 'tsa'];
+  $('openm').innerHTML = `<tr><th>Market</th><th>Open now</th><th>Example</th></tr>` + order.filter(k => om[k]).map(k => { const m = om[k], ex = m.example;
+    return `<tr><td class="nm">${esc(m.label)}</td><td class="n" data-l="Open now"><span class="badge ${m.open ? 'yes' : 'no'}">${m.open ? m.open + ' open' : 'none this week'}</span></td><td data-l="Example">${ex ? esc(ex.title) + (ex.mid != null ? ` <b>${Math.round(ex.mid * 100)}¢</b>` : '') : '–'}</td></tr>`; }).join('');
+  $('foot').textContent = `Flights: ${D.sources.flights}. Weather: ${D.sources.weather}. Prices: ${D.sources.markets}, fetched ${D.markets ? D.markets.fetched.slice(0, 10) : ''}. Not investment advice.`;
+  $('from').value = FROM; fixTo(); render();
+}
+function fixTo() {
+  const ok = D.airports.filter(a => rec(FROM, a.code)).sort((a, b) => nm(a.code).localeCompare(nm(b.code)));
+  if (!ok.find(a => a.code === TO)) TO = ok.length ? (ok.find(a => a.code === 'ORD') || ok[0]).code : TO;
+  $('to').innerHTML = ok.map(a => `<option value="${esc(a.code)}">${esc(nm(a.code))} (${esc(a.code)})</option>`).join('');
+  $('to').value = TO;
+}
+function pickOnMap(code) {
+  if (MODE === 'from') { if (code === FROM) return; FROM = code; $('from').value = code; fixTo(); MODE = 'to'; $('mFrom').setAttribute('aria-pressed', false); $('mTo').setAttribute('aria-pressed', true); }
+  else if (rec(FROM, code)) TO = code; else return;
+  $('to').value = TO; render();
+}
+function drawMap2() {
+  const A = D.airports, o = A.find(a => a.code === FROM), d = A.find(a => a.code === TO);
+  const g = o && d && rec(FROM, TO) ? arcPath([o.lon, o.lat], [d.lon, d.lat]) : null;
+  deck2.setProps({layers: [...base(),
+    new deck.PathLayer({id: 'route', data: g ? [g.p] : [], getPath: p => p, getColor: [255, 214, 130, 90], getWidth: 10, widthUnits: 'pixels', capRounded: true, parameters: ADD}),
+    new deck.PathLayer({id: 'route2', data: g ? [g.p] : [], getPath: p => p, getColor: [255, 230, 170, 255], getWidth: 3, widthUnits: 'pixels', capRounded: true, parameters: ADD}),
+    new deck.ScatterplotLayer({id: 'ap', data: A, pickable: true, getPosition: a => [a.lon, a.lat], radiusUnits: 'pixels', getRadius: a => a.code === FROM || a.code === TO ? 9 : 6,
+      getFillColor: a => a.code === FROM ? [255, 214, 130] : a.code === TO ? [255, 106, 124] : rec(FROM, a.code) ? [220, 235, 240] : [80, 105, 110], getLineColor: [7, 16, 25], lineWidthMinPixels: 1.5, stroked: true,
+      onClick: ({object}) => object && pickOnMap(object.code), updateTriggers: {getFillColor: [FROM, TO], getRadius: [FROM, TO]}, parameters: {depthTest: false}}),
+    new deck.TextLayer({id: 'apl', data: A.filter(a => a.code === FROM || a.code === TO), getPosition: a => [a.lon, a.lat], getText: a => a.code, getSize: 15, getPixelOffset: [0, -17],
+      getColor: [255, 255, 255], fontFamily: 'Archivo, sans-serif', fontWeight: 800, outlineWidth: 4, outlineColor: [7, 16, 25, 255], fontSettings: {sdf: true}, updateTriggers: {getText: [FROM, TO]}, parameters: {depthTest: false}})]});
+}
+function render() {
+  drawMap2();
+  const r = rec(FROM, TO);
+  if (!r) { $('sum').innerHTML = `<p class="route">${esc(nm(FROM))} → ${esc(nm(TO))}</p><p class="none">Not enough nonstop flights on this route in the data. Pick a highlighted city.</p>`; $('ht').innerHTML = ''; $('story').innerHTML = ''; return; }
+  const [n, c] = r, p = c / n, R = rows(FROM, TO), sd = R.find(x => x.key === 'snowD'), m = marketFor(TO) || marketFor(FROM);
+  const snowCancel = sd ? sd.pc / sd.paid : null;
+  $('sum').innerHTML = `<p class="route">${esc(nm(FROM))} → ${esc(nm(TO))}</p><p class="sub">${n.toLocaleString()} flights in Jan, Feb, Nov and Dec of 2022 and 2023 · ${c} cancelled</p>
+    <div class="odds">
+      <div class="odd">${g100(p)}<b>${per100(p)} in 100</b><span>flights on this route got cancelled, any winter day</span></div>
+      <div class="odd">${sd ? g100(snowCancel, 'sn') + `<b>${per100(snowCancel)} in 100</b><span>got cancelled on days it snowed in ${esc(nm(TO))}</span>` : `<div class="grid100"></div><b>–</b><span>It basically never snows in ${esc(nm(TO))}</span>`}</div>
+      <div class="odd">${m ? g100(m.mid, 'mk') + `<b>${Math.round(m.mid * 100)} in 100</b><span>Kalshi's odds right now that it snows in ${esc(CITY[m.code] || nm(m.code))} on Christmas Day</span>` : `<div class="grid100 mk"></div><b>–</b><span class="none">No Kalshi Christmas snow market for either city right now</span>`}</div>
+    </div>`;
+  $('ht').innerHTML = `<tr><th>If you bet on…</th><th>Pays out on</th><th>Catches this share of cancellations</th><th>Protects you, per $100</th><th>On Kalshi</th></tr>` + R.map(x => {
+    const om = D.open_markets && D.open_markets[x.fam], open = om && om.open, col = x.back >= 20 ? '#dff0e6' : x.back >= 10 ? '#fbeed2' : '#fde3e6';
+    return `<tr><td class="nm">${esc(x.name)}</td><td class="n" data-l="Pays out on">${per100(x.pay)} in 100 days</td><td data-l="Catches"><div class="cv"><span class="t"><i style="width:${x.cov * 100}%"></i></span><b>${Math.round(x.cov * 100)}%</b></div></td><td class="n" data-l="Protects you, per $100"><span class="back" style="background:${col}">$${Math.round(x.back)}</span></td><td data-l="On Kalshi"><span class="badge ${open ? 'yes' : 'no'}">${open ? 'open now' : 'not this week'}</span></td></tr>`; }).join('');
+  const keep = $('hedge').value;
+  $('hedge').innerHTML = R.map(x => `<option value="${esc(x.key)}">${esc(x.name)}</option>`).join('');
+  $('hedge').value = R.find(x => x.key === keep) ? keep : (sd ? 'snowD' : R[0].key);
+  setPrice(); calc();
+}
+function setPrice() {
+  const h = rows(FROM, TO).find(x => x.key === $('hedge').value); if (!h) return;
+  const m = h.fam === 'snow' && marketFor(h.code);
+  $('price').value = Math.max(1, Math.round((m ? m.mid : h.pay) * 100));
+  $('phelp').textContent = m ? `Kalshi's price today for snow in ${CITY[m.code] || nm(m.code)} on Christmas Day.` : `Fair price: how often this bet paid on this route. Real markets add a margin.`;
+}
+function calc() {
+  const r = rec(FROM, TO); if (!r) return;
+  const h = rows(FROM, TO).find(x => x.key === $('hedge').value); if (!h) return;
+  const loss = +$('loss').value, price = +$('price').value / 100, cost = loss * price, p = r[1] / r[0];
+  $('lossv').textContent = '$' + loss; $('pricev').textContent = Math.round(price * 100) + '¢';
+  const covered = loss * p * h.cov, pWin = (h.paid - h.pc) / (r[0] - r[1]), cv = Math.round(h.cov * 100);
+  const how = h.cov >= .7 ? 'usually pays' : h.cov >= .4 ? 'pays about half the time' : h.cov >= .15 ? 'only sometimes pays' : 'rarely pays';
+  $('story').innerHTML = `
+    <div><b>You pay</b>$${cost.toFixed(0)} today for ${loss} contracts that each pay $1 if it happens.</div>
+    <div><b>If your flight is cancelled (about ${per100(p)} in 100 flights)</b>The bet ${how}. On this route it would have paid you $${loss} for ${cv}% of cancellations, and $0 for the other ${100 - cv}%.</div>
+    <div><b>If your flight leaves fine (the other ${per100(1 - p)} in 100)</b>It's just a bet. You win $${loss} if it happens anyway (about ${per100(pWin)} in 100 days) and lose your $${cost.toFixed(0)} if it doesn't.</div>
+    <div class="bottom"><b>Bottom line</b>Of the $${cost.toFixed(0)} you spend, about $${covered.toFixed(0)} comes back, on average, on days you're actually stuck. ${covered / cost < .25 ? "That makes it a side bet, not protection." : 'That is closer to protection, if a market like it is open.'}</div>`;
+}
+
+Promise.all([fetch('data.json').then(r => r.json()), fetch('us_outline.json').then(r => r.json())]).then(([d, o]) => {
+  D = d; OUT = o; $('load').remove(); prep(); fill();
+  deckgl = new deck.Deck({parent: $('stage'), viewState: view(0), controller: false, layers: [], useDevicePixels: VIDEO ? 1 : true});
+  const cv = $('stage').querySelector('canvas:not(#bg):not(#fx)'); if (cv) cv.classList.add('deck');
+  window.__span = () => FILM;
+  window.__seek = t => new Promise(res => { filmFrame(t); deckgl.setProps({onAfterRender: () => { deckgl.setProps({onAfterRender: () => {}}); res(); }}); deckgl.redraw('seek'); });
+  window.__ready = true;
+  if (VIDEO) { filmFrame(0); return; }
+  explorer();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { filmFrame(FILM); return; }
+  let T = 0, last = performance.now();
+  const ctl = $('ctl'); ctl.onclick = () => { T = 0; ctl.hidden = true; };
+  const loop = now => { T += Math.min(now - last, 100) / 1000; last = now;
+    if (T >= FILM) ctl.hidden = false; filmFrame(T);
+    requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}).catch(e => { $('load').textContent = 'Could not load data (' + e.message + ')'; });
+}
+</script>
